@@ -1,25 +1,41 @@
 {
-  "name": "my-app-next-type",
+  "name": "yc_directory",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "NODE_OPTIONS='--network-family-autoselection-attempt-timeout=2000' drizzle-kit migrate",
+    "db:studio": "NODE_OPTIONS='--network-family-autoselection-attempt-timeout=2000' drizzle-kit studio"
   },
   "dependencies": {
+    "@hookform/resolvers": "^5.9.1",
+    "@neondatabase/serverless": "^1.2.0",
+    "@node-rs/argon2": "^2.2.2",
+    "better-auth": "^1.7.7",
+    "cloudinary": "^2.11.0",
+    "dotenv": "^18.0.6",
+    "drizzle-orm": "^0.45.3",
     "next": "16.3.8",
+    "next-auth": "^5.0.0-beta.32",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "react-hook-form": "^7.90.0",
+    "sonner": "^2.0.8",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.3.8",
+    "pg": "^8.23.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
