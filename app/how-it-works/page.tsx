@@ -111,12 +111,20 @@ export default function HowItWorksPage() {
               Browse at your own pace, ask what you need to know, and make the
               decision that feels right for you.
             </p>
-            <Link
-              href="/"
-              className="mt-2 inline-flex min-h-12 items-center justify-center self-start rounded-full bg-forest px-6 font-bold text-white transition hover:bg-brand"
-            >
-              Explore Homigo
-            </Link>
+            <div className="mt-2 flex flex-wrap items-center gap-5">
+              <Link
+                href="/"
+                className="inline-flex min-h-12 items-center justify-center rounded-full bg-forest px-6 font-bold text-white transition hover:bg-brand"
+              >
+                Explore Homigo
+              </Link>
+              <Link
+                href="/faq"
+                className="font-bold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink"
+              >
+                Read frequently asked questions
+              </Link>
+            </div>
           </div>
         </section>
       </main>
