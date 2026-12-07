@@ -45,3 +45,5 @@ next-env.d.ts
 .claude/settings.local.json
 .claude/hooks/
 chat-history.md
+AGENTS.md
+CLAUDE.md
