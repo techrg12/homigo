@@ -66,7 +66,7 @@ export default async function OwnerDashboardPage() {
                 {listing.title}
               </Link>
               <span className="flex items-center gap-1.5 text-sm text-muted">
-                <PinIcon size={15} />
+                <PinIcon size={16} />
                 {listing.locality}, {listing.city} · {display.price}
               </span>
             </div>
