@@ -21,9 +21,9 @@ Yeh aakhri changes ke baad page browser mein nahi khole gaye:
 
 ---
 
-## 1. Git commit (abhi tak kuch commit nahi hua) ⚠️ SABSE ZAROORI
+## 1. Git commit ✅ Complete
 
-- [ ] `git add . && git commit -m "Auth, UI, DB schemas, listings from DB"`, aur iske baad har step pe commit karna. Abhi tak sirf "Initial commit from Create Next App" hai; saara kaam sirf disk pe hai.
+- [x] Kaam commit ho chuka hai (`stage` branch pe 5 commits). Aage bhi har step pe commit karte raho.
 
 ---
 
@@ -82,22 +82,22 @@ Yeh aakhri changes ke baad page browser mein nahi khole gaye:
 - [x] `PropertyCover` (`components/property/propertyImage.tsx`): photo, nahi to illustration fallback ✅
 - [x] `next.config.ts` mein Cloudinary `remotePatterns` ✅
 - [x] `PropertyCard` DB type (`PropertyListItem`) pe chal raha hai ✅
-  - [ ] Card mein `tag`, `price`, `per` abhi bhi alag se calculate ho rahe hain; `getPropertyDisplay` se lo (same logic 2 jagah hai)
+  - [x] Card ab `tag`, `price`, `per` bhi `getPropertyDisplay` se leta hai ✅ Complete
 - Decisions: URL sirf `id` se (slug nahi), pagination backend (DB) pe, EMI numbers `lib/constants.ts` mein (admin setting nahi)
 
 ### Search (`/properties`)
-- [ ] URL params padho → DB query 🟡 Partial: `type` (rent/sale) DB mein lag gaya ✅; baaki `q` (city/locality, `ilike`), `category` (`inArray`), `beds`, `budget`, `sort` baaki
+- [ ] URL params padho → DB query 🟡 Partial: `type` (rent/sale) aur `q` (city/locality, `ilike`) lag gaye ✅; baaki `category` (`inArray`), `beds`, `budget`, `sort` baaki
   - [ ] Abhi `getProperties({ limit: 6 })` hai, search page pe 12 rakho
-  - [ ] `categories` ko `dummy-data.ts` se `lib/constants.ts` mein le jao
+  - [x] `categories` ab `lib/constants.ts` mein ✅ Complete
 - [ ] Pagination (`limit` + `offset` + `count()`) + sort kaam karein
 
 ### Property detail (`/properties/[id]`)
 - [x] `getListing` ko DB query se badlo ✅ Complete (`getPropertiesById`: title, price, facts, description, amenities, badge, owner naam, cover photo)
 - [x] EMI: sirf sale pe, numbers `EMI_DEFAULTS` (`lib/constants.ts`) se ✅
-- [ ] URL id ka uuid check (`z.uuid().safeParse(id)` → `notFound()`), warna `/properties/abc` pe DB error aata hai
+- [x] URL id ka uuid check ✅ Complete (`getPropertiesById` galat id pe `null` deta hai, page `notFound()` karta hai)
 - [ ] Gallery ke "Living room / Kitchen / Bedroom" boxes mein `images[1]`, `[2]`, `[3]` ke saath `PropertyCover`
-- [ ] `PhotoGallery moreCount` mein `Math.max(0, images.length - 4)` (warna minus number dikhega)
-- [ ] `amenityIcons` ko `dummy-data.ts` se `lib/constants.ts` mein le jao
+- [x] `PhotoGallery moreCount` mein `Math.max(0, images.length - 4)` ✅ Complete
+- [x] `amenityIcons` (aur `amenityOptions`, `countryCodes`) ab `lib/constants.ts` mein ✅ Complete
 - [ ] `opengraph-image.tsx` abhi bhi dummy `listings` se hai → `getPropertiesById`
 - [ ] (Optional) `generateMetadata` + page dono `getPropertiesById` call karte hain → React `cache()` se ek query
 - [ ] Save (favorites), Share (`navigator.share` / copy link), Enquiry form (react-hook-form + zod + action)
@@ -107,15 +107,15 @@ Yeh aakhri changes ke baad page browser mein nahi khole gaye:
 ### Owner
 - [ ] Post property + Edit property (`PropertyForm`): react-hook-form + zod + create/update action, photo upload 🟡 Partial: Post property (form + zod + `createPropertyAction` + Cloudinary upload) ho gaya; Edit/update action baaki hai
 - [ ] Edit page pe check karo ki property isi owner ki hai
-- [ ] Dashboard: Publish / Mark sold / Mark rented / Delete actions, asli stats
+- [ ] Dashboard: Publish / Mark sold / Mark rented / Delete actions 🟡 Partial: listings + enquiry count DB se aa rahe hain (`getOwnerProperties`); actions baaki
 - [ ] Enquiries: owner ki properties ki enquiries, "Mark as read", property filter
 
 ### User
-- [ ] Saved homes (favorites table se). Abhi TypeScript error deta hai (dummy `listings` card ko bhej raha hai)
+- [ ] Saved homes 🟡 Partial: list DB se aa rahi hai (`getSavedProperties`); save/unsave action (wishlist button) baaki
 - [ ] My enquiries (user ki bheji hui)
 - [ ] Compare: ids URL se (`?ids=1,3,6`), remove button
 - [ ] Notifications: events pe banao (nayi enquiry, price drop...), mark read, navbar bell ka dot sirf unread hone pe dikhe
-- [ ] City pages: localities aur listings DB se. Abhi TypeScript error deta hai; `getProperties` mein `city` filter jod ke yahan reuse karo
+- [ ] City pages 🟡 Partial: listings DB se (`getProperties({ city })`); localities abhi dummy `cityDetails` se
 
 ### Admin
 - [ ] Owner verify / reject, listing hide / delete, user ban, filters + search
@@ -123,7 +123,7 @@ Yeh aakhri changes ke baad page browser mein nahi khole gaye:
 
 ### Baaki
 - [ ] Contact form → action (DB mein save ya email)
-- [ ] About, Contact, Privacy, Terms mein `[PLACEHOLDER]` text bharo (support email, phone, address, "our story")
+- [ ] About, Contact, Privacy, Terms ka text 🟡 Partial: `[PLACEHOLDER]` ki jagah dummy text daal diya (support@homigo.in, +91 98765 43210, Baner address, story). Live se pehle asli details daalo
 - [ ] Privacy aur Terms ka final text kisi lawyer se review karwao
 
 ---
@@ -142,7 +142,8 @@ Yeh aakhri changes ke baad page browser mein nahi khole gaye:
 - [x] `lib/services/authService.ts`: unused imports (`CreateAccountTypes`, `hash`, `or`) aur comment kiya hua `createUsers` ✅ Complete
 - [x] `components/type/formTypes.ts`: `CreateAccountTypes` ab use nahi hota ✅ Complete
 - [x] Khali `db/schemas/saved-schema.ts` delete ✅ Complete (`favorites-schema.ts` uski jagah hai)
-- [ ] `lib/services/propertyService.ts`: galti se aaya `import { aborted } from "util"` hatao
+- [x] `lib/services/propertyService.ts`: `aborted` import hat gaya ✅ Complete
+- [ ] `lib/services/propertyService.ts`: comment kiya hua `getSingleCityData` hatao
 - [ ] `components/type/propertyTypes.ts`: haath se likha `PropertyFormValues` duplicate hai; `Partial<PropertyFormInput>` use karo
 - [ ] Note: `loading.tsx` ki wajah se `notFound()` wale pages 404 ki jagah 200 status dete hain, lekin page 404 wala hi dikhta hai (Next.js streaming ka normal behaviour)
 
@@ -150,7 +151,7 @@ Yeh aakhri changes ke baad page browser mein nahi khole gaye:
 
 ## 8. Deployment se pehle
 
-- [ ] `npm run build` bina error ke chale
+- [ ] `npm run build` bina error ke chale (`npx tsc --noEmit` abhi clean hai)
 - [ ] Neon mein production database alag + uspe migrations
 - [ ] Env: `DATABASE_URL`, naya `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` = live domain, `NEXT_PUBLIC_SITE_URL` = live domain (share images ke liye), image storage keys, email/SMS keys
 - [ ] Vercel pe deploy, phir live site pe poora flow test: signup → login → post property → search → save → enquiry → logout

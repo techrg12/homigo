@@ -57,14 +57,14 @@ export default function ContactPage() {
               </span>
               <span className="flex flex-col">
                 <span className="text-sm text-pale">Phone</span>
-                <span className="font-bold">[SUPPORT PHONE]</span>
+                <span className="font-bold">+91 98765 43210</span>
               </span>
             </div>
             <div className="flex items-start gap-3">
               <span className="flex size-10 flex-none items-center justify-center rounded-full bg-amber font-bold text-forest">@</span>
               <span className="flex flex-col">
                 <span className="text-sm text-pale">Email</span>
-                <span className="font-bold">[SUPPORT EMAIL]</span>
+                <span className="font-bold">support@homigo.in</span>
               </span>
             </div>
             <div className="flex items-start gap-3">
@@ -73,7 +73,7 @@ export default function ContactPage() {
               </span>
               <span className="flex flex-col">
                 <span className="text-sm text-pale">Office</span>
-                <span className="font-bold">[OFFICE ADDRESS]</span>
+                <span className="font-bold">3rd Floor, Baner Road, Pune 411045</span>
               </span>
             </div>
           </div>

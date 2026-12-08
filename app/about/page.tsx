@@ -35,7 +35,7 @@ export default function AboutPage() {
       <section className="flex flex-col gap-3 rounded-card bg-white p-6">
         <h2 className="font-display text-2xl font-extrabold">Our story</h2>
         <p className="leading-[1.7] text-[#33403a]">
-          [Write your story here — why you started Homigo, the problem you saw with brokers, and who the team is.]
+          Homigo started in Pune in 2026, when finding a flat meant paying a month’s rent as brokerage and chasing listings that were already gone. We built a place where owners list for free and talk to buyers and tenants directly. We’re a small team of developers and designers who have all rented, moved and hunted for homes ourselves, and we want the next search to be easier than ours was.
         </p>
       </section>
 

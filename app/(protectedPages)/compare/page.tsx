@@ -5,7 +5,8 @@ import Footer from "@/components/site/footer";
 import PropertyArt from "@/components/home/property-art";
 import { CheckIcon, HeartIcon } from "@/components/ui/icons";
 import EmptyState from "@/components/ui/empty-state";
-import { amenityOptions, listings } from "@/lib/dummy-data";
+import { listings } from "@/lib/dummy-data";
+import { amenityOptions } from "@/lib/constants";
 import CustomButton from "@/components/ui/customButton";
 
 export const metadata: Metadata = {
