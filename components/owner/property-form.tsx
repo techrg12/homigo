@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckIcon } from "@/components/ui/icons";
-import { amenityOptions, categories } from "@/lib/dummy-data";
+import { amenityOptions, categories } from "@/lib/constants";
 import { propertiesSchema } from "@/lib/schemas/propertiesSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";

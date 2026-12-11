@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PathIcon } from "@/components/ui/icons";
-import { categories } from "@/lib/dummy-data";
+import { categories } from "@/lib/constants";
 
 export default function CategoryBar() {
   return (

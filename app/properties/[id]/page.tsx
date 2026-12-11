@@ -7,12 +7,11 @@ import PropertyActions from "@/components/property/property-actions";
 import EnquiryCard from "@/components/property/enquiry-card";
 import PhotoGallery from "@/components/property/photo-gallery";
 import { PathIcon, PinIcon } from "@/components/ui/icons";
-import { amenityIcons } from "@/lib/dummy-data";
 import { getPropertiesById } from "@/lib/services/propertyService";
 import PropertyCover from "@/components/property/propertyImage";
 import { getPropertyDisplay } from "@/lib/helper/getPropertyDisplay";
 import { formatPrice } from "@/lib/helper/formatPrice";
-import { EMI_DEFAULTS } from "@/lib/constants";
+import { amenityIcons, EMI_DEFAULTS } from "@/lib/constants";
 
 export async function generateMetadata({
   params,
@@ -111,7 +110,7 @@ export default async function PropertyDetailPage({
           <div className="flex h-40 items-center justify-center rounded-3xl bg-lilac font-bold text-[#2a1f4d] md:h-auto">
             Bedroom
           </div>
-          <PhotoGallery moreCount={listing.images.length - 4} />
+          <PhotoGallery moreCount={Math.max(0, listing.images.length - 4)} />
         </section>
 
         <section className="flex flex-wrap items-start justify-between gap-5">

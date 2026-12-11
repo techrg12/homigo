@@ -8,6 +8,7 @@ import {
   users,
 } from "@/db/schemas";
 import { and, count, desc, eq, getTableColumns, ilike, or } from "drizzle-orm";
+import { z } from "zod";
 
 export const getProperties = async (filters: PropertyFilter = {}) => {
   const condition = [eq(properties.status, "active")];
@@ -49,6 +50,9 @@ export type PropertyListItem = Awaited<
 >[number];
 
 export const getPropertiesById = async (id: string) => {
+  // Bad id in the URL (like /properties/abc): return null so the page shows 404 instead of a DB error.
+  if (!z.uuid().safeParse(id).success) return null;
+
   const row = await db
     .select({
       ...getTableColumns(properties),

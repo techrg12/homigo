@@ -5,7 +5,7 @@ import Footer from "@/components/site/footer";
 import PropertyCard from "@/components/home/property-card";
 import MobileCollapse from "@/components/ui/mobile-collapse";
 import { SearchIcon } from "@/components/ui/icons";
-import { categories } from "@/lib/dummy-data";
+import { categories } from "@/lib/constants";
 import CustomButton from "@/components/ui/customButton";
 import { getProperties } from "@/lib/services/propertyService";
 

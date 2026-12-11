@@ -11,7 +11,7 @@ export default function TermsPage() {
     <StaticPage
       eyebrow="Legal"
       title="Terms of Use"
-      intro="The rules for using Homigo. By creating an account you agree to these terms. Last updated: [DATE]."
+      intro="The rules for using Homigo. By creating an account you agree to these terms. Last updated: 1 December 2026."
     >
       <ProseSection heading="Your account">
         <p>Give accurate details and keep your password safe. You’re responsible for activity on your account.</p>
@@ -30,7 +30,7 @@ export default function TermsPage() {
         <p>You can delete your account at any time. We may suspend accounts that break these terms.</p>
       </ProseSection>
       <ProseSection heading="Contact">
-        <p>Questions about these terms: [SUPPORT EMAIL].</p>
+        <p>Questions about these terms: support@homigo.in.</p>
       </ProseSection>
     </StaticPage>
   );

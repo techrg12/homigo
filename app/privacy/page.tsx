@@ -11,7 +11,7 @@ export default function PrivacyPage() {
     <StaticPage
       eyebrow="Legal"
       title="Privacy Policy"
-      intro="How we collect, use and protect your information. Last updated: [DATE]."
+      intro="How we collect, use and protect your information. Last updated: 1 December 2026."
     >
       <ProseSection heading="What we collect">
         <p>Account details you give us: name, email address, phone number and password (stored hashed, never in plain text).</p>
@@ -24,16 +24,16 @@ export default function PrivacyPage() {
       </ProseSection>
       <ProseSection heading="Who can see your details">
         <p>When you send an enquiry, the owner of that property sees your name, phone number and message.</p>
-        <p>[List any service providers you use, e.g. hosting, email and image storage.]</p>
+        <p>We use trusted service providers to run Homigo: Vercel for hosting, Neon for our database and Cloudinary for property photos. They only get the data they need to do their job.</p>
       </ProseSection>
       <ProseSection heading="Cookies">
-        <p>We use a session cookie to keep you logged in. [Mention analytics cookies here if you add them.]</p>
+        <p>We use a session cookie to keep you logged in.</p>
       </ProseSection>
       <ProseSection heading="Your choices">
         <p>You can update your details from your profile, or delete your account at any time from the profile page.</p>
       </ProseSection>
       <ProseSection heading="Contact">
-        <p>Questions about this policy: [SUPPORT EMAIL].</p>
+        <p>Questions about this policy: support@homigo.in.</p>
       </ProseSection>
     </StaticPage>
   );

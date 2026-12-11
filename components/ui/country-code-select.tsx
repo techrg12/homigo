@@ -1,4 +1,4 @@
-import { countryCodes } from "@/lib/dummy-data";
+import { countryCodes } from "@/lib/constants";
 
 type CountryCodeSelectProps = React.ComponentProps<"select">;
 

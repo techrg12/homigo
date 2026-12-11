@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { PinIcon } from "@/components/ui/icons";
 import WishlistButton from "./wishlist-button";
-import { formatPrice } from "@/lib/helper/formatPrice";
 import PropertyCover from "../property/propertyImage";
 import { PropertyListItem } from "@/lib/services/propertyService";
 import { getPropertyDisplay } from "@/lib/helper/getPropertyDisplay";
@@ -9,12 +8,7 @@ import { getPropertyDisplay } from "@/lib/helper/getPropertyDisplay";
 // type Listing = typeof properties.$inferSelect & {cover: string | null};
 
 export default function PropertyCard({ listing }: { listing: PropertyListItem }) {
-  const tag = listing.listing_type === "sale" ? "For Sale" : "For Rent";
-  const price = formatPrice(listing.price);
-  const per =
-    listing.listing_type === "rent"
-      ? "per month"
-      : `${formatPrice(listing.price / listing.area)} / sqft`;
+  const { tag, price, per, art, verified, bg, ink } = getPropertyDisplay(listing);
   const title = listing.title;
   const location = `${listing.locality}, ${listing.city}`;
   const specs = [
@@ -22,8 +16,6 @@ export default function PropertyCard({ listing }: { listing: PropertyListItem })
     listing.bathrooms ? `${listing.bathrooms} Baths` : null,
     `${listing.area} sqft`,
   ].filter((spec) => spec !== null);
- 
-  const {art, verified, bg, ink} = getPropertyDisplay(listing)
 
   return (
     <article className="flex flex-col overflow-hidden rounded-card bg-white transition duration-200 hover:-translate-y-1 hover:shadow-[0_18px_40px_-18px_rgba(14,59,51,0.45)]">
