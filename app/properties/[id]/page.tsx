@@ -1,3 +1,4 @@
+import PhotoViewer from "@/components/property/photo-viewer";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,7 +8,6 @@ import PropertyActions from "@/components/property/property-actions";
 import EnquiryCard from "@/components/property/enquiry-card";
 import { PathIcon, PinIcon } from "@/components/ui/icons";
 import { getPropertiesById } from "@/lib/services/propertyService";
-import PropertyCover from "@/components/property/propertyImage";
 import { getPropertyDisplay } from "@/lib/helper/getPropertyDisplay";
 import { formatPrice } from "@/lib/helper/formatPrice";
 import { getCurrentUser } from "@/lib/session";
@@ -91,20 +91,7 @@ export default async function PropertyDetailPage({
           <span className="font-semibold text-ink">{listing.title}</span>
         </nav>
 
-        <section className="flex flex-col gap-3">
-          <div className={`relative flex h-80 items-end justify-center overflow-hidden rounded-3xl md:h-105 ${bg} ${ink}`}>
-            <PropertyCover art={art} title={listing.title} src={listing.images[0]?.image_url ?? null} />
-          </div>
-          {listing.images.length > 1 && (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              {listing.images.slice(1, 5).map((image) => (
-                <div key={image.id} className={`relative flex h-40 items-end justify-center overflow-hidden rounded-3xl ${bg} ${ink}`}>
-                  <PropertyCover art={art} title={listing.title} src={image.image_url} />
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+        <PhotoViewer images={listing.images} title={listing.title} art={art} colors={`${bg} ${ink}`} />
 
         <section className="flex flex-wrap items-start justify-between gap-5">
           <div className="flex flex-[1_1_520px] flex-col gap-3">
