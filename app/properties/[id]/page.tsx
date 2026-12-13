@@ -5,12 +5,13 @@ import Navbar from "@/components/site/navbar";
 import Footer from "@/components/site/footer";
 import PropertyActions from "@/components/property/property-actions";
 import EnquiryCard from "@/components/property/enquiry-card";
-import PhotoGallery from "@/components/property/photo-gallery";
 import { PathIcon, PinIcon } from "@/components/ui/icons";
 import { getPropertiesById } from "@/lib/services/propertyService";
 import PropertyCover from "@/components/property/propertyImage";
 import { getPropertyDisplay } from "@/lib/helper/getPropertyDisplay";
 import { formatPrice } from "@/lib/helper/formatPrice";
+import { getCurrentUser } from "@/lib/session";
+import { getSavedIds } from "@/lib/services/userDataService";
 import { amenityIcons, EMI_DEFAULTS } from "@/lib/constants";
 
 export async function generateMetadata({
@@ -37,6 +38,9 @@ export default async function PropertyDetailPage({
   const {loanPercent, years,interestRate } = EMI_DEFAULTS  
 
   const city = listing.city.split(", ").at(-1);
+  const user = await getCurrentUser();
+  const savedIds = await getSavedIds(user?.id);
+  const signedIn = !!user;
 
   const facts = [
     { label: "Bedrooms", value: listing.bedrooms },
@@ -87,30 +91,19 @@ export default async function PropertyDetailPage({
           <span className="font-semibold text-ink">{listing.title}</span>
         </nav>
 
-        {/* Photo gallery placeholders until real images are uploaded */}
-        <section className="grid grid-cols-2 gap-3 md:grid-cols-4 md:grid-rows-[210px_210px]">
-          <div
-            className={`relative col-span-2 flex h-80 items-end justify-center overflow-hidden rounded-3xl md:row-span-2 md:h-auto ${bg} ${ink}`}
-          >
-            <PropertyCover
-              art={art}
-              title={listing.title}
-              src={listing.images[0]?.image_url}
-            />
-            <span className="absolute bottom-4 left-4 rounded-full bg-white px-3.5 py-2 text-[13px] font-bold text-ink">
-              Building exterior
-            </span>
+        <section className="flex flex-col gap-3">
+          <div className={`relative flex h-80 items-end justify-center overflow-hidden rounded-3xl md:h-105 ${bg} ${ink}`}>
+            <PropertyCover art={art} title={listing.title} src={listing.images[0]?.image_url ?? null} />
           </div>
-          <div className="flex h-40 items-center justify-center rounded-3xl bg-sage font-bold text-forest md:h-auto">
-            Living room
-          </div>
-          <div className="flex h-40 items-center justify-center rounded-3xl bg-clay font-bold text-[#3a1a0e] md:h-auto">
-            Kitchen
-          </div>
-          <div className="flex h-40 items-center justify-center rounded-3xl bg-lilac font-bold text-[#2a1f4d] md:h-auto">
-            Bedroom
-          </div>
-          <PhotoGallery moreCount={Math.max(0, listing.images.length - 4)} />
+          {listing.images.length > 1 && (
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              {listing.images.slice(1, 5).map((image) => (
+                <div key={image.id} className={`relative flex h-40 items-end justify-center overflow-hidden rounded-3xl ${bg} ${ink}`}>
+                  <PropertyCover art={art} title={listing.title} src={image.image_url} />
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="flex flex-wrap items-start justify-between gap-5">
@@ -142,7 +135,7 @@ export default async function PropertyDetailPage({
               {price}
             </div>
             <div className="text-sm text-muted">{per}</div>
-            <PropertyActions title={listing.title} />
+            <PropertyActions title={listing.title} propertyId={listing.id} initialSaved={savedIds.includes(listing.id)} signedIn={signedIn} />
           </div>
         </section>
 
@@ -191,49 +184,20 @@ export default async function PropertyDetailPage({
               <h2 className="font-display text-[26px] font-extrabold">
                 Location
               </h2>
-              <div className="relative flex h-65 items-center justify-center overflow-hidden rounded-2xl bg-[#dde8e3]">
-                <svg
-                  width="100%"
-                  height="100%"
-                  viewBox="0 0 600 260"
-                  preserveAspectRatio="none"
-                  fill="none"
-                  stroke="#b9cec5"
-                  strokeWidth={10}
-                  aria-hidden="true"
-                  className="absolute inset-0"
-                >
-                  <path d="M0 180 C150 150 250 220 600 120" />
-                  <path d="M200 0 L260 260" />
-                  <path d="M420 0 C400 100 470 180 440 260" />
-                </svg>
-                <span className="relative flex flex-col items-center gap-1.5">
-                  <span className="flex size-13 items-center justify-center rounded-full bg-forest text-amber shadow-[0_0_0_10px_rgba(14,59,51,0.15)]">
-                    <svg
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={2.4}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M3 10.5 12 3l9 7.5" />
-                      <path d="M5 9.5V21h14V9.5" />
-                    </svg>
-                  </span>
-                  <span className="rounded-full bg-white px-3 py-1.5 text-[13px] font-bold">
-                    Map goes here
-                  </span>
-                </span>
-              </div>
+              <iframe
+                title={`Map of ${listing.locality}`}
+                src={`https://www.google.com/maps?q=${encodeURIComponent(`${listing.locality}, ${listing.city}`)}&output=embed`}
+                loading="lazy"
+                className="h-65 w-full rounded-2xl border-0"
+              />
             </div>
           </div>
 
           <aside className="flex min-w-0 flex-[1_1_340px] flex-col gap-4">
             <EnquiryCard
+              propertyId={listing.id}
+              signedIn={signedIn}
+              isOwn={user?.id === listing.owner_id}
               owner={{
                 initials: (listing.ownerFirstName[0] + listing.ownerLastName[0]).toUpperCase(),
                 name: `${listing.ownerFirstName} ${listing.ownerLastName}`,

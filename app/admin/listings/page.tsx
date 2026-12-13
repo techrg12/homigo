@@ -1,93 +1,70 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import ConfirmButton from "@/components/ui/confirm-button";
-import { listings } from "@/lib/dummy-data";
+import { setHiddenAction } from "@/actions/adminActions";
 import CustomButton from "@/components/ui/customButton";
-import EmptyState from "@/components/ui/empty-state";
-import { HomeIcon } from "@/components/ui/icons";
+import { formatPrice } from "@/lib/helper/formatPrice";
+import { getAdminListings } from "@/lib/services/adminService";
 
 export const metadata: Metadata = {
   title: "Listings | Admin | Homigo",
 };
 
-const filters = ["All", "Active", "Hidden", "Reported"];
+export default async function AdminListingsPage({ searchParams }: PageProps<"/admin/listings">) {
+  const params = await searchParams;
+  const status = params.status === "active" || params.status === "hidden" ? params.status : undefined;
+  const q = typeof params.q === "string" ? params.q.trim() : "";
+  const rows = await getAdminListings(status, q);
 
-export default function AdminListingsPage() {
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          {filters.map((f, i) => (
-            <CustomButton
-              key={f}
-              type="button"
-              aria-pressed={i === 0}
-              className={`min-h-10 cursor-pointer rounded-full px-4 text-sm font-bold ${i === 0 ? "bg-ink text-white" : "bg-white text-muted hover:text-ink"}`}
-            >
-              {f}
-            </CustomButton>
-          ))}
-        </div>
-        <input type="search" placeholder="Search by title or owner" aria-label="Search listings" className="field-input max-w-75 py-2.5!" />
-      </div>
+      <form className="flex flex-wrap items-center gap-3">
+        <select name="status" defaultValue={status ?? ""} aria-label="Filter by status" className="rounded-xl border-[1.5px] border-line bg-white px-3 py-2 text-sm font-medium">
+          <option value="">All</option>
+          <option value="active">Active</option>
+          <option value="hidden">Hidden</option>
+        </select>
+        <input type="search" name="q" defaultValue={q} placeholder="Search by title or owner" aria-label="Search listings" className="field-input max-w-75 py-2.5!" />
+        <CustomButton type="submit" className="min-h-10 cursor-pointer rounded-full bg-ink px-4 text-sm font-bold text-white">
+          Apply
+        </CustomButton>
+      </form>
 
-      {listings.length === 0 ? (
-        <EmptyState
-          icon={<HomeIcon size={28} />}
-          title="No listings found"
-          message="Nothing matches this filter yet. Try another filter or search."
-        />
-      ) : (
-      <>
-      <p className="text-[13px] text-muted lg:hidden">Swipe the table sideways to see all columns →</p>
       <div className="overflow-x-auto rounded-card bg-white">
         <table className="w-full min-w-180 text-left text-sm">
           <thead className="border-b border-line text-[13px] text-muted">
             <tr>
-              <th className="px-5 py-4 font-semibold">Listing</th>
-              <th className="px-5 py-4 font-semibold">Type</th>
-              <th className="px-5 py-4 font-semibold">Price</th>
-              <th className="px-5 py-4 font-semibold">Owner</th>
-              <th className="px-5 py-4 font-semibold">Status</th>
-              <th className="px-5 py-4 text-right font-semibold">Actions</th>
+              {["Listing", "Price", "Owner", "Status", "Action"].map((h) => (
+                <th key={h} className="px-5 py-4 font-semibold">{h}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
-            {listings.map((l) => (
+            {rows.map((l) => (
               <tr key={l.id} className="border-b border-line last:border-0">
                 <td className="px-5 py-4">
-                  <Link href={`/properties/${l.id}`} className="font-bold hover:text-brand">
-                    {l.title}
-                  </Link>
-                  <div className="text-[13px] text-muted">{l.location}</div>
+                  <Link href={`/properties/${l.id}`} className="font-bold hover:text-brand">{l.title}</Link>
+                  <div className="text-[13px] text-muted">{l.locality}, {l.city}</div>
                 </td>
-                <td className="px-5 py-4">{l.tag}</td>
-                <td className="px-5 py-4 font-semibold">{l.price}</td>
-                <td className="px-5 py-4">{l.verified ? "✓ Verified" : "Not verified"}</td>
+                <td className="px-5 py-4 font-semibold">{formatPrice(l.price)}</td>
+                <td className="px-5 py-4">{l.ownerName}</td>
+                <td className="px-5 py-4 capitalize">{l.status}</td>
                 <td className="px-5 py-4">
-                  <span className="rounded-full bg-mint px-2.5 py-1 text-xs font-bold text-brand-dark">Active</span>
-                </td>
-                <td className="px-5 py-4">
-                  <div className="flex justify-end gap-2">
-                    <CustomButton type="button" className="min-h-9 cursor-pointer rounded-full border-[1.5px] border-line px-3 text-[13px] font-bold hover:border-ink">
-                      Hide
-                    </CustomButton>
-                    <ConfirmButton
-                      label="Delete"
-                      title="Delete this listing?"
-                      message={`“${l.title}” will be removed for everyone. The owner will be notified.`}
-                      confirmLabel="Delete listing"
-                      className="min-h-9 cursor-pointer rounded-full px-3 text-[13px] font-bold text-danger hover:bg-[#fce8e9]"
-                    />
-                  </div>
+                  {(l.status === "active" || l.status === "hidden") && (
+                    <form action={setHiddenAction}>
+                      <input type="hidden" name="id" value={l.id} />
+                      <input type="hidden" name="hide" value={l.status === "active" ? "yes" : "no"} />
+                      <CustomButton type="submit" className="min-h-9 cursor-pointer rounded-full border-[1.5px] border-line px-3 text-[13px] font-bold hover:border-ink">
+                        {l.status === "active" ? "Hide" : "Show"}
+                      </CustomButton>
+                    </form>
+                  )}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        {rows.length === 0 && <p className="p-8 text-center text-muted">No listings found.</p>}
       </div>
-      </>
-      )}
     </section>
   );
 }

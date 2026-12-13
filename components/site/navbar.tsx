@@ -2,6 +2,7 @@ import Link from "next/link";
 import Logo from "./logo";
 import MobileMenu from "./mobile-menu";
 import UserMenu from "./user-menu";
+import { countUnread } from "@/lib/services/notificationService";
 import { getCurrentUser } from "@/lib/session";
 
 const mainLinks = [
@@ -12,6 +13,7 @@ const mainLinks = [
 
 export default async function Navbar() {
   const user = await getCurrentUser();
+  const unread = user ? await countUnread(user.id) : 0;
 
   // Account links live in the dropdown on desktop and in the hamburger menu on mobile.
   const accountLinks = user
@@ -49,8 +51,7 @@ export default async function Navbar() {
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0" />
                 </svg>
-                {/* Unread dot: show only when there are unread notifications */}
-                <span className="absolute top-2.5 right-2.5 size-2.5 rounded-full border-2 border-forest bg-amber" />
+                {unread > 0 && <span className="absolute top-2.5 right-2.5 size-2.5 rounded-full border-2 border-forest bg-amber" />}
               </Link>
               <UserMenu
                 name={user.first_name}

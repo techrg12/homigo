@@ -1,30 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import Navbar from "@/components/site/navbar";
 import Footer from "@/components/site/footer";
-import PropertyArt from "@/components/home/property-art";
 import EmptyState from "@/components/ui/empty-state";
 import { PhoneIcon } from "@/components/ui/icons";
-import { listings } from "@/lib/dummy-data";
+import { getCurrentUser } from "@/lib/session";
+import { getSentEnquiries } from "@/lib/services/userDataService";
 
 export const metadata: Metadata = {
   title: "My enquiries | Homigo",
 };
 
-// UI only. Replace with enquiries sent by the logged-in user, and protect this route.
-const sent = [
-  { id: 1, listingId: 1, message: "Hi, I’m interested in this flat. Is it still available?", time: "Today, 10:42 am", status: "Owner replied" as const },
-  { id: 2, listingId: 3, message: "Can I visit this Sunday morning?", time: "Yesterday", status: "Waiting" as const },
-  { id: 3, listingId: 5, message: "Is the rent negotiable for an 11-month agreement?", time: "5 days ago", status: "Closed" as const },
-];
+export default async function MyEnquiriesPage() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  const sent = await getSentEnquiries(user.id);
 
-const statusStyle = {
-  "Owner replied": "bg-mint text-brand-dark",
-  Waiting: "bg-amber/30 text-[#5a3e05]",
-  Closed: "bg-sand text-muted",
-};
-
-export default function MyEnquiriesPage() {
   return (
     <>
       <Navbar />
@@ -43,30 +35,18 @@ export default function MyEnquiriesPage() {
               action={{ href: "/properties", label: "Browse homes" }}
             />
           )}
-          {sent.map((e) => {
-            const listing = listings.find((l) => l.id === e.listingId);
-            if (!listing) return null;
-            return (
-              <article key={e.id} className="flex flex-wrap gap-4 rounded-card bg-white p-4">
-                <div className={`flex h-24 w-28 flex-none items-end justify-center overflow-hidden rounded-2xl ${listing.bg} ${listing.ink}`}>
-                  <PropertyArt art={listing.art} className="h-[80%] w-[78%]" />
-                </div>
-                <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${statusStyle[e.status]}`}>{e.status}</span>
-                    <span className="text-[13px] text-muted">{e.time}</span>
-                  </div>
-                  <Link href={`/properties/${listing.id}`} className="font-bold hover:text-brand">
-                    {listing.title}
-                  </Link>
-                  <span className="text-sm text-muted">
-                    {listing.location} · {listing.price}
-                  </span>
-                  <p className="mt-1 rounded-xl bg-sand px-3 py-2 text-sm text-[#33403a]">“{e.message}”</p>
-                </div>
-              </article>
-            );
-          })}
+          {sent.map((e) => (
+            <article key={e.id} className="flex flex-col gap-1.5 rounded-card bg-white p-4">
+              <span className="text-[13px] text-muted">
+                {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(e.createdAt)} · {e.isRead ? "Seen by owner" : "Waiting"}
+              </span>
+              <Link href={`/properties/${e.propertyId}`} className="font-bold hover:text-brand">
+                {e.title}
+              </Link>
+              <span className="text-sm text-muted">{e.locality}, {e.city}</span>
+              <p className="mt-1 rounded-xl bg-sand px-3 py-2 text-sm text-[#33403a]">“{e.message}”</p>
+            </article>
+          ))}
         </div>
       </main>
       <Footer />

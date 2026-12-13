@@ -1,9 +1,13 @@
 import Link from "next/link";
 import { ShieldCheckIcon } from "@/components/ui/icons";
-import { popularLocalities } from "@/lib/dummy-data";
+import { formatPrice } from "@/lib/helper/formatPrice";
+import { getLocalities, getProperties, PropertyListItem } from "@/lib/services/propertyService";
 import SearchCard from "./search-card";
 
-export default function Hero() {
+export default async function Hero() {
+  const localities = await getLocalities();
+  const [latest] = await getProperties({ type: "sale", limit: 1 });
+
   return (
     <section className="overflow-hidden bg-forest text-white">
       <div className="mx-auto flex max-w-300 flex-wrap items-center gap-12 px-6 pt-12 pb-22">
@@ -18,33 +22,35 @@ export default function Hero() {
           </h1>
 
           <p className="max-w-130 text-lg leading-relaxed text-pale">
-            Verified flats, houses and plots for sale or rent. Filter by what matters and
+            Flats, houses and plots for sale or rent. Filter by what matters and
             shortlist in one tap.
           </p>
 
           <SearchCard />
 
-          <div className="flex flex-wrap items-center gap-2 text-sm text-pale">
-            Popular:
-            {popularLocalities.map((place) => (
-              <Link
-                key={place}
-                href={`/properties?q=${place}`}
-                className="rounded-full border border-white/20 px-3 py-1.5 text-white transition hover:bg-white/10"
-              >
-                {place}
-              </Link>
-            ))}
-          </div>
+          {localities.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 text-sm text-pale">
+              Popular:
+              {localities.map(({ locality: place }) => (
+                <Link
+                  key={place}
+                  href={`/properties?q=${place}`}
+                  className="rounded-full border border-white/20 px-3 py-1.5 text-white transition hover:bg-white/10"
+                >
+                  {place}
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
 
-        <HeroCollage />
+        <HeroCollage latest={latest} />
       </div>
     </section>
   );
 }
 
-function HeroCollage() {
+function HeroCollage({ latest }: { latest?: PropertyListItem }) {
   return (
     <div className="relative h-105 min-w-0 flex-[1_1_420px] md:h-130">
       <div className="absolute top-0 left-0 flex h-[64%] w-[62%] items-end justify-center overflow-hidden rounded-[28px] bg-amber text-forest transition duration-300 hover:scale-[1.02]">
@@ -70,15 +76,17 @@ function HeroCollage() {
         </svg>
       </div>
 
-      <div className="absolute bottom-11 left-[4%] flex items-center gap-3 rounded-[18px] bg-white px-4 py-3.5 text-ink shadow-[0_24px_48px_-20px_rgba(0,0,0,0.55)]">
+      {latest && (
+      <Link href={`/properties/${latest.id}`} className="absolute bottom-11 left-[4%] flex items-center gap-3 rounded-[18px] bg-white px-4 py-3.5 text-ink shadow-[0_24px_48px_-20px_rgba(0,0,0,0.55)]">
         <span className="flex size-11 items-center justify-center rounded-xl bg-mint text-brand">
           <ShieldCheckIcon size={22} strokeWidth={2.2} />
         </span>
         <span className="flex flex-col gap-0.5">
-          <span className="text-[15px] font-bold">2 BHK · Baner</span>
-          <span className="text-[13px] text-muted">Owner verified · ₹ 85 L</span>
+          <span className="text-[15px] font-bold">{latest.bedrooms ? `${latest.bedrooms} BHK · ` : ""}{latest.locality}</span>
+          <span className="text-[13px] text-muted">Direct from owner · {formatPrice(latest.price)}</span>
         </span>
-      </div>
+      </Link>
+      )}
     </div>
   );
 }

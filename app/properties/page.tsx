@@ -1,3 +1,5 @@
+import { getSavedIds } from "@/lib/services/userDataService";
+import { getCurrentUser } from "@/lib/session";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/site/navbar";
@@ -5,23 +7,73 @@ import Footer from "@/components/site/footer";
 import PropertyCard from "@/components/home/property-card";
 import MobileCollapse from "@/components/ui/mobile-collapse";
 import { SearchIcon } from "@/components/ui/icons";
-import { categories } from "@/lib/constants";
+import { budgetOptions, categories } from "@/lib/constants";
 import CustomButton from "@/components/ui/customButton";
-import { getProperties } from "@/lib/services/propertyService";
+import { countProperties, getProperties } from "@/lib/services/propertyService";
 
 export const metadata: Metadata = {
   title: "Search homes | Homigo",
 };
 
-const budgets = ["Any budget", "Under ₹50 L", "₹50 L – ₹1 Cr", "Above ₹1 Cr"];
 const bedrooms = ["1", "2", "3", "4+"];
+const PAGE_SIZE = 12;
 
 export default async function PropertiesPage({ searchParams }: PageProps<"/properties">) {
+  const params = await searchParams;
+  const { type, q, city, category, beds, budget, sort, page } = params;
 
-  const { type, q } = await searchParams;
-  const listingType = type === "rent" || type === "sale" ? type : undefined
-  const search = typeof q === "string" ? q.trim() : undefined;
-  const results = await getProperties({type : listingType, limit: 6, q: search});
+  const selectedBudget = budgetOptions.find((b) => b.value === budget);
+  let listingType: "sale" | "rent" | undefined;
+  if (type === "rent" || type === "sale") listingType = type;
+  // A budget belongs to sale or rent, so it also decides the listing type.
+  if (selectedBudget) listingType = selectedBudget.type;
+
+  const search = typeof q === "string" ? q.trim() : "";
+  const cityName = typeof city === "string" ? city.replaceAll("-", " ") : "";
+
+  // One checkbox ticked gives a string, more than one gives an array.
+  let selected: string[] = [];
+  if (Array.isArray(category)) selected = category;
+  else if (category) selected = [category];
+
+  const bedCount = Number(beds) || undefined;
+  let sortBy: "newest" | "price_asc" | "price_desc" = "newest";
+  if (sort === "price_asc" || sort === "price_desc") sortBy = sort;
+
+  const filters = {
+    type: listingType,
+    q: search,
+    city: cityName,
+    categories: selected,
+    beds: bedCount,
+    minPrice: selectedBudget?.min,
+    maxPrice: selectedBudget?.max,
+    sort: sortBy,
+  };
+
+  const total = await countProperties(filters);
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const currentPage = Math.min(pages, Math.max(1, Number(page) || 1));
+  const results = await getProperties({ ...filters, limit: PAGE_SIZE, offset: (currentPage - 1) * PAGE_SIZE });
+
+  const user = await getCurrentUser();
+  const savedIds = await getSavedIds(user?.id);
+
+  // Same filters in the URL, only the page number changes.
+  const pageHref = (pageNumber: number) => {
+    const query = new URLSearchParams();
+    if (listingType) query.set("type", listingType);
+    if (search) query.set("q", search);
+    if (cityName) query.set("city", cityName);
+    selected.forEach((item) => query.append("category", item));
+    if (bedCount) query.set("beds", String(bedCount));
+    if (selectedBudget) query.set("budget", selectedBudget.value);
+    query.set("sort", sortBy);
+    query.set("page", String(pageNumber));
+    return `/properties?${query}`;
+  };
+
+  const place = cityName || search;
 
   return (
     <>
@@ -29,17 +81,19 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
       <main className="mx-auto flex w-full max-w-300 flex-1 flex-col gap-6 px-6 pt-8 pb-18">
         <div className="flex flex-col gap-2">
           <h1 className="font-display text-4xl font-extrabold tracking-tight md:text-[44px]">
-            {listingType ? (listingType === "rent" ? "Homes for rent" : "Homes for sale") : "All homes"} in Pune
+            {listingType ? (listingType === "rent" ? "Homes for rent" : "Homes for sale") : "All homes"}{place ? ` in ${place}` : ""}
           </h1>
-          <p className="text-muted">{results.length} verified listings, direct from owners</p>
+          <p className="text-muted">{total} listings, direct from owners</p>
         </div>
 
         <div className="flex flex-wrap items-start gap-6">
           <aside className="flex w-full flex-col gap-4 rounded-card bg-white p-4 lg:sticky lg:top-24 lg:w-75 lg:flex-none lg:p-5">
             <MobileCollapse label="Filters">
-            <form className="flex flex-col gap-5">
+            <form key={JSON.stringify(params)} action="/properties" className="flex flex-col gap-5">
+              {cityName && <input type="hidden" name="city" value={cityName} />}
               <div className="flex rounded-field bg-sand p-1" role="radiogroup" aria-label="Listing type">
                 {[
+                  { value: "", label: "All" },
                   { value: "sale", label: "Buy" },
                   { value: "rent", label: "Rent" },
                 ].map((t) => (
@@ -47,7 +101,7 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
                     key={t.value}
                     className="flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-xl text-[15px] font-bold text-muted has-checked:bg-ink has-checked:text-white"
                   >
-                    <input type="radio" name="type" value={t.value} defaultChecked={(type ?? "sale") === t.value} className="sr-only" />
+                    <input type="radio" name="type" value={t.value} defaultChecked={(listingType ?? "") === t.value} className="sr-only" />
                     {t.label}
                   </label>
                 ))}
@@ -60,9 +114,10 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
 
               <label className="flex flex-col gap-2 text-sm font-semibold">
                 Budget
-                <select name="budget" className="field-input">
-                  {budgets.map((b) => (
-                    <option key={b}>{b}</option>
+                <select name="budget" defaultValue={selectedBudget?.value ?? ""} className="field-input">
+                  <option value="">Any budget</option>
+                  {budgetOptions.map((b) => (
+                    <option key={b.value} value={b.value}>{b.label}</option>
                   ))}
                 </select>
               </label>
@@ -75,7 +130,7 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
                       key={c.id}
                       className="cursor-pointer rounded-full border-[1.5px] border-line px-3 py-1.5 text-[13px] font-semibold has-checked:border-brand has-checked:bg-mint"
                     >
-                      <input type="checkbox" name="category" value={c.id} className="sr-only" />
+                      <input type="checkbox" name="category" value={c.id} defaultChecked={selected.includes(c.id)} className="sr-only" />
                       {c.label}
                     </label>
                   ))}
@@ -90,16 +145,20 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
                       key={b}
                       className="flex size-11 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-line font-bold has-checked:border-brand has-checked:bg-mint"
                     >
-                      <input type="radio" name="beds" value={b} className="sr-only" />
+                      <input type="radio" name="beds" value={parseInt(b, 10)} defaultChecked={bedCount === parseInt(b, 10)} className="sr-only" />
                       {b}
                     </label>
                   ))}
                 </div>
               </fieldset>
 
-              <label className="flex min-h-8 items-center gap-2.5 text-sm">
-                <input type="checkbox" name="verified" className="size-4.5 accent-brand" />
-                Verified owners only
+              <label className="flex flex-col gap-2 text-sm font-semibold">
+                Sort by
+                <select name="sort" defaultValue={sortBy} className="field-input">
+                  <option value="newest">Newest first</option>
+                  <option value="price_asc">Price: low to high</option>
+                  <option value="price_desc">Price: high to low</option>
+                </select>
               </label>
 
               <CustomButton
@@ -117,24 +176,14 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
           </aside>
 
           <section className="flex min-w-0 flex-1 basis-full flex-col gap-5 lg:basis-0">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-sm text-muted">
-                Showing <b className="text-ink">1–{results.length}</b> of {results.length}
-              </span>
-              <label className="flex items-center gap-2 text-sm font-semibold">
-                Sort by
-                <select name="sort" className="rounded-xl border-[1.5px] border-line bg-white px-3 py-2 text-sm font-medium">
-                  <option>Newest first</option>
-                  <option>Price: low to high</option>
-                  <option>Price: high to low</option>
-                </select>
-              </label>
-            </div>
+            <span className="text-sm text-muted">
+              Showing <b className="text-ink">{total ? (currentPage - 1) * PAGE_SIZE + 1 : 0}–{(currentPage - 1) * PAGE_SIZE + results.length}</b> of {total}
+            </span>
 
             {results.length > 0 ? (
               <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5">
                 {results.map((l) => (
-                  <PropertyCard key={l.id} listing={l} />
+                  <PropertyCard key={l.id} listing={l} isSaved={savedIds.includes(l.id)} signedIn={!!user} />
                 ))}
               </div>
             ) : (
@@ -147,16 +196,17 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
               </div>
             )}
 
-            <nav aria-label="Pagination" className="flex items-center justify-center gap-2 pt-4">
-              <CustomButton type="button" disabled className="min-h-11 rounded-full border-[1.5px] border-line px-4 font-semibold text-muted">
-                Previous
-              </CustomButton>
-              <span className="flex size-11 items-center justify-center rounded-full bg-ink font-bold text-white">1</span>
-              <CustomButton type="button" className="flex size-11 cursor-pointer items-center justify-center rounded-full font-bold hover:bg-white">2</CustomButton>
-              <CustomButton type="button" className="min-h-11 cursor-pointer rounded-full border-[1.5px] border-ink px-4 font-semibold">
-                Next
-              </CustomButton>
-            </nav>
+            {pages > 1 && (
+              <nav aria-label="Pagination" className="flex items-center justify-center gap-3 pt-4">
+                {currentPage > 1 && (
+                  <Link href={pageHref(currentPage - 1)} className="rounded-full border-[1.5px] border-ink px-4 py-2.5 font-semibold">Previous</Link>
+                )}
+                <span className="text-sm font-semibold">Page {currentPage} of {pages}</span>
+                {currentPage < pages && (
+                  <Link href={pageHref(currentPage + 1)} className="rounded-full border-[1.5px] border-ink px-4 py-2.5 font-semibold">Next</Link>
+                )}
+              </nav>
+            )}
           </section>
         </div>
       </main>

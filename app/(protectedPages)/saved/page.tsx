@@ -40,7 +40,7 @@ export default async function SavedPage() {
         {saved.length > 0 ? (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5">
             {saved.map((l) => (
-              <PropertyCard key={l.id} listing={l} />
+              <PropertyCard key={l.id} listing={l} isSaved={true} signedIn={true} />
             ))}
           </div>
         ) : (

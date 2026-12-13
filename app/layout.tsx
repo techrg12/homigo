@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   // Share images need absolute URLs; set NEXT_PUBLIC_SITE_URL to the live domain in production.
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: "Homigo | Find your next home",
-  description: "Verified flats, houses and plots for sale or rent, direct from owners.",
+  description: "Flats, houses and plots for sale or rent, direct from owners.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

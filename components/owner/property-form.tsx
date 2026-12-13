@@ -12,6 +12,8 @@ import {
 } from "../type/propertyTypes";
 import { getUploadSignature } from "@/actions/uploadActions";
 import { useState } from "react";
+import Link from "next/link";
+import { updatePropertyAction } from "@/actions/updatePropertyAction";
 import { createPropertyAction } from "@/actions/createPropertyAction";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -22,6 +24,7 @@ const chip =
 
 export default function PropertyForm({
   mode,
+  propertyId = "",
   initial = {},
 }: PropertyFormProps) {
   const isEdit = mode === "edit";
@@ -30,10 +33,12 @@ export default function PropertyForm({
   const [photos, setPhotos] = useState<File[]>([]);
   const [preview, setPreview] = useState<string[]>([]);
   const [photoError, setPhotoError] = useState("");
+  const [replacePhotos, setReplacePhotos] = useState(false);
 
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<PropertyFormInput, unknown, PropertyFormData>({
     mode: "onChange",
@@ -44,11 +49,12 @@ export default function PropertyForm({
       amenities: [],
       negotiable: false,
       status: "active",
+      ...initial,
     },
   });
 
   const onSubmit = async (data: PropertyFormData) => {
-    if (photos.length === 0) {
+    if (!isEdit && photos.length === 0) {
       setPhotoError("Add at least one photo");
       return;
     }
@@ -66,13 +72,12 @@ export default function PropertyForm({
     }
 
     try {
-      const res = await createPropertyAction({
-        ...data,
-        images,
-      });
+      const res = isEdit
+        ? await updatePropertyAction(propertyId, { ...data, images }, replacePhotos)
+        : await createPropertyAction({ ...data, images });
       if (res.success === false) {
         toast.error(res.message ?? "Please fix the errors and try again");
-        if (res.errors?.images) setPhotoError(res.errors.images[0]);
+        if ("errors" in res && res.errors?.images) setPhotoError(res.errors.images[0]);
         return;
       }
       toast.success(res.message);
@@ -141,7 +146,6 @@ export default function PropertyForm({
                   type="radio"
                   {...register("listingType")}
                   value="sale"
-                  defaultChecked={(initial.listingType ?? "sale") === "sale"}
                   className="sr-only"
                 />
                 Sell
@@ -151,7 +155,6 @@ export default function PropertyForm({
                   type="radio"
                   {...register("listingType")}
                   value="rent"
-                  defaultChecked={initial.listingType === "rent"}
                   className="sr-only"
                 />
                 Rent out
@@ -166,15 +169,12 @@ export default function PropertyForm({
               Property type
             </legend>
             <div className="flex flex-wrap gap-2">
-              {categories.map((c, i) => (
+              {categories.map((c) => (
                 <label key={c.id} className={chip}>
                   <input
                     type="radio"
                     {...register("category")}
                     value={c.id}
-                    defaultChecked={
-                      initial.category ? initial.category === c.id : i === 0
-                    }
                     className="sr-only"
                   />
                   {c.label}
@@ -190,7 +190,6 @@ export default function PropertyForm({
             <input
               type="text"
               {...register("title")}
-              defaultValue={initial.title}
               placeholder="e.g. 2 BHK Flat, Skyline Residency"
               className="field-input"
             />
@@ -206,7 +205,6 @@ export default function PropertyForm({
               <input
                 type="text"
                 {...register("city")}
-                defaultValue={initial.city}
                 placeholder="Pune"
                 className="field-input"
               />
@@ -217,7 +215,6 @@ export default function PropertyForm({
               <input
                 type="text"
                 {...register("locality")}
-                defaultValue={initial.locality}
                 placeholder="Baner"
                 className="field-input"
               />
@@ -232,7 +229,6 @@ export default function PropertyForm({
               <input
                 type="text"
                 {...register("address")}
-                defaultValue={initial.address}
                 placeholder="Building, street"
                 className="field-input"
               />
@@ -246,7 +242,6 @@ export default function PropertyForm({
                 type="text"
                 inputMode="numeric"
                 {...register("pincode")}
-                defaultValue={initial.pincode}
                 placeholder="411045"
                 className="field-input"
               />
@@ -266,7 +261,6 @@ export default function PropertyForm({
                 type="number"
                 min={0}
                 {...register("bedrooms")}
-                defaultValue={initial.bedrooms}
                 placeholder="2"
                 className="field-input"
               />
@@ -280,7 +274,6 @@ export default function PropertyForm({
                 type="number"
                 min={0}
                 {...register("bathrooms")}
-                defaultValue={initial.bathrooms}
                 placeholder="2"
                 className="field-input"
               />
@@ -294,7 +287,6 @@ export default function PropertyForm({
                 type="number"
                 min={0}
                 {...register("area")}
-                defaultValue={initial.area}
                 placeholder="1050"
                 className="field-input"
               />
@@ -305,7 +297,6 @@ export default function PropertyForm({
               <input
                 type="text"
                 {...register("floor")}
-                defaultValue={initial.floor}
                 placeholder="7 of 14"
                 className="field-input"
               />
@@ -315,7 +306,6 @@ export default function PropertyForm({
               Facing
               <select
                 {...register("facing")}
-                defaultValue={initial.facing}
                 className="field-input"
               >
                 {["East", "West", "North", "South"].map((f) => (
@@ -328,10 +318,10 @@ export default function PropertyForm({
               Furnishing
               <select
                 {...register("furnishing")}
-                defaultValue={initial.furnishing}
                 className="field-input"
               >
-                {["Unfurnished", "Semi-furnished", "Fully furnished"].map(
+                <option value="">Not applicable</option>
+                {["Unfurnished", "Semi-furnished", "Furnished", "Fully furnished"].map(
                   (f) => (
                     <option key={f}>{f}</option>
                   ),
@@ -351,7 +341,6 @@ export default function PropertyForm({
                     type="checkbox"
                     {...register("amenities")}
                     value={a}
-                    defaultChecked={initial.amenities?.includes(a)}
                     className="sr-only"
                   />
                   {a}
@@ -366,7 +355,6 @@ export default function PropertyForm({
             Description
             <textarea
               {...register("description")}
-              defaultValue={initial.description}
               rows={5}
               placeholder="What makes this home special? Light, views, nearby schools, metro…"
               className="field-input resize-y"
@@ -390,7 +378,6 @@ export default function PropertyForm({
                   type="number"
                   min={0}
                   {...register("price")}
-                  defaultValue={initial.price}
                   placeholder="8500000"
                   className="min-w-0 flex-1 px-4 py-3.5 text-base font-medium outline-none"
                 />
@@ -402,7 +389,6 @@ export default function PropertyForm({
               <input
                 type="date"
                 {...register("availableFrom")}
-                defaultValue={initial.availableFrom}
                 className="field-input"
               />
               {errors.availableFrom && (
@@ -414,7 +400,6 @@ export default function PropertyForm({
             <input
               type="checkbox"
               {...register("negotiable")}
-              defaultChecked={initial.negotiable}
               className="size-4.5 accent-brand"
             />
             Price is negotiable
@@ -483,6 +468,18 @@ export default function PropertyForm({
             {photoError && <p className="err">{photoError}</p>}
           </label>
 
+          {isEdit && (
+            <label className="flex min-h-8 items-center gap-2.5 text-sm">
+              <input
+                type="checkbox"
+                checked={replacePhotos}
+                onChange={(e) => setReplacePhotos(e.target.checked)}
+                className="size-4.5 accent-brand"
+              />
+              Remove the old photos when I upload new ones
+            </label>
+          )}
+
           {preview.length > 0 && (
             <div className="grid grid-cols-3 gap-3 md:grid-cols-4">
               {preview.map((url, i) => (
@@ -508,22 +505,32 @@ export default function PropertyForm({
         </section>
 
         <div className="flex flex-wrap justify-end gap-3">
-          <CustomButton
-            type="button"
-            className="min-h-14 cursor-pointer rounded-field border-[1.5px] border-ink px-6 font-bold"
-          >
-            {isEdit ? "Cancel" : "Save as draft"}
-          </CustomButton>
+          {isEdit ? (
+            <Link href="/owner" className="flex min-h-14 items-center rounded-field border-[1.5px] border-ink px-6 font-bold">
+              Cancel
+            </Link>
+          ) : (
+            <CustomButton
+              type="button"
+              disabled={isSubmitting}
+              onClick={() => {
+                setValue("status", "draft");
+                handleSubmit(onSubmit)();
+              }}
+              className="min-h-14 cursor-pointer rounded-field border-[1.5px] border-ink px-6 font-bold"
+            >
+              Save as draft
+            </CustomButton>
+          )}
           <CustomButton
             type="submit"
+            onClick={() => {
+              if (!isEdit) setValue("status", "active");
+            }}
             className="min-h-14 cursor-pointer rounded-field bg-brand px-8 text-base font-extrabold text-white transition hover:bg-brand-dark"
             disabled={isSubmitting}
           >
-            {isEdit
-              ? "Save changes"
-              : isSubmitting
-                ? "Publishing..."
-                : "Publish listing"}
+            {isSubmitting ? "Saving..." : isEdit ? "Save changes" : "Publish listing"}
           </CustomButton>
         </div>
       </form>

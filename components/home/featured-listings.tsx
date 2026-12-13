@@ -1,10 +1,14 @@
+import { getSavedIds } from "@/lib/services/userDataService";
+import { getCurrentUser } from "@/lib/session";
 import Link from "next/link";
 import PropertyCard from "./property-card";
 import { getProperties } from "@/lib/services/propertyService";
 
 export default async function FeaturedListings() {
 
-  const listings = await getProperties()
+  const listings = await getProperties({ limit: 6 })
+  const user = await getCurrentUser();
+  const savedIds = await getSavedIds(user?.id);
 
   return (
     <section className="mx-auto flex w-full max-w-300 flex-col gap-7 px-6 pt-16 pb-6">
@@ -12,7 +16,7 @@ export default async function FeaturedListings() {
         <div className="flex flex-col gap-2">
           <span className="text-[13px] font-bold tracking-[0.08em] text-brand">FRESH THIS WEEK</span>
           <h2 className="font-display text-4xl font-extrabold tracking-tight md:text-[40px]">
-            Handpicked homes in Pune
+            Latest homes
           </h2>
         </div>
         <Link
@@ -25,7 +29,7 @@ export default async function FeaturedListings() {
 
       <div className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-6">
         {listings.map((listing) => (
-          <PropertyCard key={listing.id} listing={listing} />
+          <PropertyCard key={listing.id} listing={listing} isSaved={savedIds.includes(listing.id)} signedIn={!!user} />
         ))}
       </div>
     </section>

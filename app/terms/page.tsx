@@ -30,7 +30,7 @@ export default function TermsPage() {
         <p>You can delete your account at any time. We may suspend accounts that break these terms.</p>
       </ProseSection>
       <ProseSection heading="Contact">
-        <p>Questions about these terms: support@homigo.in.</p>
+        <p>Homigo is a demo project built to show how a property listing site works.</p>
       </ProseSection>
     </StaticPage>
   );

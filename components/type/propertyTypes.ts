@@ -4,30 +4,10 @@ import {
 } from "@/lib/schemas/propertiesSchema";
 import z from "zod";
 
-export interface PropertyFormValues {
-  listingType: "sale" | "rent";
-  category: string;
-  title: string;
-  city: string;
-  locality: string;
-  address: string;
-  pincode: string;
-  bedrooms: string;
-  bathrooms: string;
-  area: string;
-  floor: string;
-  facing: string;
-  furnishing: string;
-  amenities: string[];
-  description: string;
-  price: string;
-  availableFrom: string;
-  negotiable: boolean;
-}
-
 export interface PropertyFormProps {
   mode: "create" | "edit";
-  initial?: Partial<PropertyFormValues>;
+  propertyId?: string;
+  initial?: Partial<PropertyFormInput>;
 }
 
 export interface PropertyFilter {
@@ -35,6 +15,12 @@ export interface PropertyFilter {
   type?: "sale" | "rent";
   limit?: number;
   q?: string;
+  categories?: string[];
+  beds?: number;
+  minPrice?: number;
+  maxPrice?: number;
+  sort?: "newest" | "price_asc" | "price_desc";
+  offset?: number;
 }
 
 // Form values before validation (strings from inputs) and after (numbers, defaults filled).

@@ -12,9 +12,8 @@ export default function OpengraphImage() {
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
             <div style={{ width: 64, height: 64, borderRadius: 18, background: "#f2b544", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0e3b33" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 10.5 12 3l9 7.5" />
-                <path d="M5 9.5V21h14V9.5" />
+              <svg width="36" height="36" viewBox="0 0 36 36">
+                <path d="M7.5 28V8h5v5L18 9l10.5 8v11h-6v-6a4.5 4.5 0 0 0-9 0v6Z" fill="#f2b544" />
               </svg>
             </div>
             <span style={{ fontSize: 44, fontWeight: 800 }}>homigo</span>
@@ -28,7 +27,7 @@ export default function OpengraphImage() {
           </div>
 
           <div style={{ display: "flex", gap: 14 }}>
-            {["Zero brokerage", "Verified owners", "List free"].map((t) => (
+            {["Zero brokerage", "Direct from owners", "List free"].map((t) => (
               <span key={t} style={{ display: "flex", padding: "12px 22px", borderRadius: 999, border: "2px solid rgba(255,255,255,0.25)", fontSize: 26, color: "#c9dad4" }}>
                 {t}
               </span>

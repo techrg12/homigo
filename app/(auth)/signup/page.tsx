@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 const perks = [
   "Zero brokerage",
-  "Verified owners only",
+  "Direct from owners",
   "List a property in 2 minutes",
 ];
 

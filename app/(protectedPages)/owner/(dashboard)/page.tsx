@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PropertyArt from "@/components/home/property-art";
 import StatusPill from "@/components/owner/status-pill";
-import ConfirmButton from "@/components/ui/confirm-button";
+import { setListingStatusAction } from "@/actions/listingActions";
 import { HomeIcon, PinIcon } from "@/components/ui/icons";
 import EmptyState from "@/components/ui/empty-state";
 import CustomButton from "@/components/ui/customButton";
@@ -66,7 +66,7 @@ export default async function OwnerDashboardPage() {
                 {listing.title}
               </Link>
               <span className="flex items-center gap-1.5 text-sm text-muted">
-                <PinIcon size={1} />
+                <PinIcon size={14} />
                 {listing.locality}, {listing.city} · {display.price}
               </span>
             </div>
@@ -89,16 +89,13 @@ export default async function OwnerDashboardPage() {
               >
                 Edit
               </Link>
-              <CustomButton type="button" className="min-h-11 cursor-pointer rounded-full border-[1.5px] border-line px-4 text-sm font-bold text-muted hover:border-ink hover:text-ink">
-                {listing.status === "draft" ? "Publish" : listing.listing_type === "rent" ? "Mark rented" : "Mark sold"}
-              </CustomButton>
-              <ConfirmButton
-                label="Delete"
-                title="Delete this listing?"
-                message={`“${listing.title}” and all its enquiries will be removed. This can’t be undone.`}
-                confirmLabel="Delete listing"
-                className="min-h-11 cursor-pointer rounded-full px-4 text-sm font-bold text-danger hover:bg-[#fce8e9]"
-              />
+              <form action={setListingStatusAction}>
+                <input type="hidden" name="id" value={listing.id} />
+                <input type="hidden" name="status" value={listing.status === "active" ? (listing.listing_type === "rent" ? "rented" : "sold") : "active"} />
+                <CustomButton type="submit" className="min-h-11 cursor-pointer rounded-full border-[1.5px] border-line px-4 text-sm font-bold text-muted hover:border-ink hover:text-ink">
+                  {listing.status === "active" ? (listing.listing_type === "rent" ? "Mark rented" : "Mark sold") : "Publish"}
+                </CustomButton>
+              </form>
             </div>
           </article>
           );

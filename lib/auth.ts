@@ -13,7 +13,9 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
       enabled: true,
-      requireEmailVerification: true
+      // Email OTP verification is off for now. Set both flags back to true to turn it on.
+      // requireEmailVerification: true
+      requireEmailVerification: false
   },
   user: {
     additionalFields:{
@@ -47,7 +49,8 @@ export const auth = betterAuth({
     emailOTP({
         otpLength: 6,
         expiresIn: 600,
-        sendVerificationOnSignUp: true,
+        // sendVerificationOnSignUp: true,
+        sendVerificationOnSignUp: false,
         overrideDefaultEmailVerification: true,
         async sendVerificationOTP({ email, otp, type }) {
       if (process.env.EMAIL_PROVIDER !== "resend") {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { budgetOptions } from "@/lib/constants";
 import { SearchIcon } from "@/components/ui/icons";
 import CustomButton from "@/components/ui/customButton";
 
@@ -28,23 +29,30 @@ export default function SearchCard() {
         ))}
       </div>
 
-      <form className="flex flex-wrap items-stretch gap-2" method="get" action="/properties?q=">
+      <form className="flex flex-wrap items-stretch gap-2" method="get" action="/properties">
+        {mode === "Commercial" ? (
+          <input type="hidden" name="category" value="office" />
+        ) : (
+          <input type="hidden" name="type" value={mode === "Rent" ? "rent" : "sale"} />
+        )}
         <label className="flex flex-[2_1_220px] flex-col gap-0.5 rounded-field bg-sand px-3.5 py-2.5 text-xs font-bold text-muted">
           LOCATION
           <input
             type="text"
-            name="city"
+            name="q"
             placeholder="City or Locality"
             className="bg-transparent pt-1 text-base font-medium text-ink outline-none placeholder:text-muted/70"
           />
         </label>
         <label className="flex flex-[1_1_140px] flex-col gap-0.5 rounded-field bg-sand px-3.5 py-2.5 text-xs font-bold text-muted">
           BUDGET
-          <select className="bg-transparent pt-1 text-base font-medium text-ink outline-none" name="budget">
-            <option>Any budget</option>
-            <option>Under ₹50 L</option>
-            <option>₹50 L – ₹1 Cr</option>
-            <option>Above ₹1 Cr</option>
+          <select key={mode} className="bg-transparent pt-1 text-base font-medium text-ink outline-none" name="budget">
+            <option value="">Any budget</option>
+            {budgetOptions
+              .filter((o) => mode === "Commercial" || o.type === (mode === "Rent" ? "rent" : "sale"))
+              .map((o) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
           </select>
         </label>
         <CustomButton

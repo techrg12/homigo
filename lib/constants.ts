@@ -41,3 +41,12 @@ export const amenityIcons: Record<string, string> = {
   "Kids play area": "M12 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM12 7v6M8 21l4-8 4 8M7 10h10",
   "Garden": "M12 21v-8M12 13c-4 0-6-3-6-7 4 0 6 3 6 7zM12 13c4 0 6-3 6-7-4 0-6 3-6 7z",
 };
+
+export const budgetOptions = [
+  { value: "u50l", label: "Under ₹50 L", type: "sale", min: 0, max: 5000000 },
+  { value: "50l-1cr", label: "₹50 L – ₹1 Cr", type: "sale", min: 5000000, max: 10000000 },
+  { value: "o1cr", label: "Above ₹1 Cr", type: "sale", min: 10000000, max: 0 },
+  { value: "r30k", label: "Rent under ₹30k", type: "rent", min: 0, max: 30000 },
+  { value: "r60k", label: "Rent ₹30k – ₹60k", type: "rent", min: 30000, max: 60000 },
+  { value: "ro60k", label: "Rent above ₹60k", type: "rent", min: 60000, max: 0 },
+] as const;

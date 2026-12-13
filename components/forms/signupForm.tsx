@@ -11,9 +11,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { createAccountAction } from "@/actions/authActions";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { useState } from "react";
-import VerifyEmailModal from "../auth/verify-email-modal";
-import { loginAction } from "@/actions/authActions";
+// Email OTP verification is off for now:
+// import { useState } from "react";
+// import VerifyEmailModal from "../auth/verify-email-modal";
+// import { loginAction } from "@/actions/authActions";
 import CustomButton from "@/components/ui/customButton";
 
 type SignupFormData = z.infer<typeof signupSchema>;
@@ -21,7 +22,7 @@ type SignupFormData = z.infer<typeof signupSchema>;
 const SignupForm = () => {
   const router = useRouter();
   // Credentials kept only in memory so we can log in right after the email is verified.
-  const [pendingLogin, setPendingLogin] = useState<{ email: string; password: string } | null>(null);
+  // const [pendingLogin, setPendingLogin] = useState<{ email: string; password: string } | null>(null);
   const {
     register,
     handleSubmit,
@@ -39,8 +40,11 @@ const SignupForm = () => {
   const onSubmit = async (data: SignupFormData) => {
     const res = await createAccountAction(data);
     if (res.success) {
-      // Better Auth already emailed the OTP (sendVerificationOnSignUp).
-      setPendingLogin({ email: data.email, password: data.password });
+      // Sign up already logs the user in, so go straight to home.
+      // setPendingLogin({ email: data.email, password: data.password });
+      toast.success("Welcome to Homigo!");
+      router.push("/");
+      router.refresh();
       return;
     }
 
@@ -55,20 +59,20 @@ const SignupForm = () => {
     }
   };
 
-  const onVerified = async () => {
-    if (!pendingLogin) return;
-    const res = await loginAction({ ...pendingLogin, rememberMe: true });
-    setPendingLogin(null);
-    if (!res.success) {
-      // Verified, but auto login failed: send them to log in manually.
-      toast.success("Email verified! Please log in.");
-      router.push("/login");
-      return;
-    }
-    toast.success("Welcome to Homigo!");
-    router.push("/");
-    router.refresh();
-  };
+  // const onVerified = async () => {
+  //   if (!pendingLogin) return;
+  //   const res = await loginAction({ ...pendingLogin, rememberMe: true });
+  //   setPendingLogin(null);
+  //   if (!res.success) {
+  //     // Verified, but auto login failed: send them to log in manually.
+  //     toast.success("Email verified! Please log in.");
+  //     router.push("/login");
+  //     return;
+  //   }
+  //   toast.success("Welcome to Homigo!");
+  //   router.push("/");
+  //   router.refresh();
+  // };
 
   return (
     <>
@@ -191,12 +195,14 @@ const SignupForm = () => {
         </p>
       </form>
 
+      {/* Email OTP popup, off for now
       <VerifyEmailModal
         open={pendingLogin !== null}
         email={pendingLogin?.email ?? ""}
         onClose={() => setPendingLogin(null)}
         onVerified={onVerified}
       />
+      */}
     </>
   );
 };

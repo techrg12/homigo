@@ -33,7 +33,7 @@ export default function PrivacyPage() {
         <p>You can update your details from your profile, or delete your account at any time from the profile page.</p>
       </ProseSection>
       <ProseSection heading="Contact">
-        <p>Questions about this policy: support@homigo.in.</p>
+        <p>Homigo is a demo project built to show how a property listing site works.</p>
       </ProseSection>
     </StaticPage>
   );

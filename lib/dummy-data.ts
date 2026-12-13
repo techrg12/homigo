@@ -149,4 +149,28 @@ export const cityDetails: Record<string, { name: string; state: string; blurb: s
       { name: "Banjara Hills", avgPrice: "₹ 14,200 / sqft", listings: 48 },
     ],
   },
+  gurugram: {
+    name: "Gurugram", state: "Haryana",
+    blurb: "Corporate towers and wide roads, next door to Delhi.",
+    localities: [
+      { name: "Golf Course Road", avgPrice: "₹ 15,000 / sqft", listings: 84 },
+      { name: "Sohna Road", avgPrice: "₹ 9,500 / sqft", listings: 120 },
+    ],
+  },
+  jaipur: {
+    name: "Jaipur", state: "Rajasthan",
+    blurb: "Heritage charm with fast growing new neighbourhoods.",
+    localities: [
+      { name: "Jagatpura", avgPrice: "₹ 3,500 / sqft", listings: 95 },
+      { name: "Vaishali Nagar", avgPrice: "₹ 5,800 / sqft", listings: 70 },
+    ],
+  },
+  ahmedabad: {
+    name: "Ahmedabad", state: "Gujarat",
+    blurb: "A busy business city with well planned suburbs.",
+    localities: [
+      { name: "SG Highway", avgPrice: "₹ 6,500 / sqft", listings: 110 },
+      { name: "Bopal", avgPrice: "₹ 4,600 / sqft", listings: 90 },
+    ],
+  },
 };

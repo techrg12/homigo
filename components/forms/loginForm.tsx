@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import PasswordInput from "../auth/password-input";
-import { PhoneIcon } from "@/components/ui/icons";
 import { loginSchema } from "@/lib/schemas/loginSchema";
 import { LoginFormData } from "../type/formTypes";
 import { useForm } from "react-hook-form";
@@ -90,12 +89,6 @@ const LoginForm = () => {
             <label htmlFor="password" className="text-sm font-semibold">
               Password
             </label>
-            <Link
-              href="/forgot"
-              className="text-[13px] font-semibold text-brand hover:text-brand-dark"
-            >
-              Forgot password?
-            </Link>
           </div>
           <PasswordInput
             id="password"
@@ -124,19 +117,6 @@ const LoginForm = () => {
           {isSubmitting ? "Logging in..." : "Log in"}
         </CustomButton>
 
-        <div className="flex items-center gap-3 text-[13px] text-muted">
-          <span className="h-px flex-1 bg-line" />
-          or
-          <span className="h-px flex-1 bg-line" />
-        </div>
-
-        <Link
-          href="/login/phone"
-          className="flex min-h-13 items-center justify-center gap-2.5 rounded-field border-[1.5px] border-line bg-white text-[15px] font-bold transition hover:border-ink"
-        >
-          <PhoneIcon size={18} />
-          Continue with phone OTP
-        </Link>
       </form>
 
       <VerifyEmailModal

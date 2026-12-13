@@ -1,38 +1,37 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { removeFavoriteAction } from "@/actions/favoriteActions";
 import Navbar from "@/components/site/navbar";
 import Footer from "@/components/site/footer";
-import PropertyArt from "@/components/home/property-art";
-import { CheckIcon, HeartIcon } from "@/components/ui/icons";
-import EmptyState from "@/components/ui/empty-state";
-import { listings } from "@/lib/dummy-data";
-import { amenityOptions } from "@/lib/constants";
 import CustomButton from "@/components/ui/customButton";
+import { amenityOptions } from "@/lib/constants";
+import { getPropertyDisplay } from "@/lib/helper/getPropertyDisplay";
+import { getCurrentUser } from "@/lib/session";
+import { getSavedProperties } from "@/lib/services/propertyService";
 
 export const metadata: Metadata = {
   title: "Compare homes | Homigo",
 };
 
-// UI only. Selected ids should come from the URL (?ids=1,3,6) or the user's saved homes.
-const picked = [listings[0], listings[2], listings[5]];
+export default async function ComparePage() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
 
-// Dummy per-home specs until the properties table has these columns.
-const specs: Record<number, { floor: string; furnishing: string; facing: string; amenities: string[] }> = {
-  1: { floor: "7 of 14", furnishing: "Semi-furnished", facing: "East", amenities: ["Covered parking", "Lift", "Power backup", "Gym", "Swimming pool", "24×7 security"] },
-  3: { floor: "Ground + 1", furnishing: "Unfurnished", facing: "North", amenities: ["Covered parking", "Power backup", "Garden"] },
-  6: { floor: "4 of 10", furnishing: "Fully furnished", facing: "West", amenities: ["Covered parking", "Lift", "Gym", "24×7 security", "Kids play area"] },
-};
+  // The 3 most recently saved homes
+  const saved = await getSavedProperties(user.id);
+  const picked = saved.slice(0, 3);
 
-export default function ComparePage() {
-  const rows: { label: string; values: string[] }[] = [
-    { label: "Price", values: picked.map((l) => l.price) },
-    { label: "Rate", values: picked.map((l) => l.per) },
-    { label: "Type", values: picked.map((l) => l.tag) },
-    { label: "Size", values: picked.map((l) => l.specs.join(" · ")) },
-    { label: "Floor", values: picked.map((l) => specs[l.id].floor) },
-    { label: "Furnishing", values: picked.map((l) => specs[l.id].furnishing) },
-    { label: "Facing", values: picked.map((l) => specs[l.id].facing) },
-    { label: "Owner verified", values: picked.map((l) => (l.verified ? "Yes" : "No")) },
+  const rows = [
+    { label: "Price", values: picked.map((l) => getPropertyDisplay(l).price) },
+    { label: "Type", values: picked.map((l) => getPropertyDisplay(l).tag) },
+    { label: "Bedrooms", values: picked.map((l) => l.bedrooms ?? "—") },
+    { label: "Bathrooms", values: picked.map((l) => l.bathrooms ?? "—") },
+    { label: "Area", values: picked.map((l) => `${l.area} sqft`) },
+    { label: "Floor", values: picked.map((l) => l.floor ?? "—") },
+    { label: "Furnishing", values: picked.map((l) => l.furnishing ?? "—") },
+    { label: "Facing", values: picked.map((l) => l.facing) },
+    ...amenityOptions.map((a) => ({ label: a, values: picked.map((l) => (l.amenities.includes(a) ? "✓" : "—")) })),
   ];
 
   return (
@@ -40,87 +39,42 @@ export default function ComparePage() {
       <Navbar />
       <main className="mx-auto flex w-full max-w-300 flex-1 flex-col gap-6 px-6 pt-8 pb-18">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="flex flex-col gap-2">
-            <h1 className="font-display text-4xl font-extrabold tracking-tight md:text-[44px]">Compare homes</h1>
-            <p className="text-muted">Side by side, so the right one stands out.</p>
-          </div>
-          <Link href="/saved" className="font-bold text-brand hover:text-brand-dark">
-            ← Back to saved homes
-          </Link>
+          <h1 className="font-display text-4xl font-extrabold tracking-tight md:text-[44px]">Compare homes</h1>
+          <Link href="/saved" className="font-bold text-brand hover:text-brand-dark">← Back to saved homes</Link>
         </div>
 
         {picked.length === 0 ? (
-          <EmptyState
-            icon={<HeartIcon size={28} />}
-            title="Nothing to compare yet"
-            message="Save a few homes first, then compare their price, size and amenities side by side."
-            action={{ href: "/saved", label: "Go to saved homes" }}
-          />
+          <p className="rounded-card bg-white p-8 text-center text-muted">Save a few homes first, then compare them here.</p>
         ) : (
-        <>
-        <p className="text-[13px] text-muted md:hidden">Swipe sideways to see every home →</p>
-        <div className="overflow-x-auto rounded-card bg-white">
-          <table className="w-full min-w-200 table-fixed text-left text-sm">
-            <thead>
-              <tr className="align-top">
-                <th className="sticky left-0 z-10 w-40 bg-white p-5" />
-                {picked.map((l) => (
-                  <th key={l.id} className="p-4 font-normal">
-                    <div className="flex flex-col gap-3">
-                      <div className={`relative flex h-32 items-end justify-center overflow-hidden rounded-2xl ${l.bg} ${l.ink}`}>
-                        <PropertyArt art={l.art} className="h-[78%] w-[70%]" />
-                        <CustomButton
-                          type="button"
-                          aria-label={`Remove ${l.title} from comparison`}
-                          className="absolute top-2 right-2 flex size-8 cursor-pointer items-center justify-center rounded-full bg-white text-ink"
-                        >
-                          ×
-                        </CustomButton>
-                      </div>
-                      <Link href={`/properties/${l.id}`} className="text-base font-bold text-ink hover:text-brand">
-                        {l.title}
-                      </Link>
-                      <span className="text-[13px] text-muted">{l.location}</span>
-                    </div>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.label} className="border-t border-line">
-                  <th scope="row" className="sticky left-0 z-10 bg-white px-5 py-4 text-[13px] font-semibold text-muted">
-                    {r.label}
-                  </th>
-                  {r.values.map((v, i) => (
-                    <td key={i} className={`px-4 py-4 ${r.label === "Price" ? "font-display text-xl font-extrabold" : "font-semibold"}`}>
-                      {v}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-              {amenityOptions.map((a) => (
-                <tr key={a} className="border-t border-line">
-                  <th scope="row" className="sticky left-0 z-10 bg-white px-5 py-3 text-[13px] font-semibold text-muted">
-                    {a}
-                  </th>
+          <div className="overflow-x-auto rounded-card bg-white">
+            <table className="w-full min-w-150 table-fixed text-left text-sm">
+              <thead>
+                <tr className="align-top">
+                  <th className="w-40 p-5" />
                   {picked.map((l) => (
-                    <td key={l.id} className="px-4 py-3">
-                      {specs[l.id].amenities.includes(a) ? (
-                        <span className="flex size-6 items-center justify-center rounded-full bg-mint text-brand" aria-label="Yes">
-                          <CheckIcon size={14} strokeWidth={3} />
-                        </span>
-                      ) : (
-                        <span className="text-muted" aria-label="No">—</span>
-                      )}
-                    </td>
+                    <th key={l.id} className="p-4">
+                      <Link href={`/properties/${l.id}`} className="text-base font-bold hover:text-brand">{l.title}</Link>
+                      <div className="text-[13px] font-normal text-muted">{l.locality}, {l.city}</div>
+                      <form action={removeFavoriteAction}>
+                        <input type="hidden" name="id" value={l.id} />
+                        <CustomButton type="submit" className="cursor-pointer text-[13px] font-bold text-danger">Remove</CustomButton>
+                      </form>
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        </>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.label} className="border-t border-line">
+                    <th scope="row" className="px-5 py-3 text-[13px] font-semibold text-muted">{r.label}</th>
+                    {r.values.map((value, i) => (
+                      <td key={i} className="px-4 py-3 font-semibold">{value}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </main>
       <Footer />

@@ -47,3 +47,6 @@ next-env.d.ts
 chat-history.md
 AGENTS.md
 CLAUDE.md
+
+# local demo photos (uploaded to Cloudinary by scripts/add-photos.mjs)
+/scripts/photos/

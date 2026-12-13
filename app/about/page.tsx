@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 const values = [
   { title: "Zero brokerage", body: "Buyers and tenants talk to owners directly. No middlemen, no commission." },
-  { title: "Verified owners", body: "We check owner details before a listing gets the “Owner verified” badge." },
+  { title: "Direct contact", body: "Send an enquiry and the owner gets your name, number and message." },
   { title: "List in minutes", body: "Add photos, set a price and start getting enquiries the same day — free." },
 ];
 

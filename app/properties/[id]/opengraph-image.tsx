@@ -1,24 +1,16 @@
 import { ImageResponse } from "next/og";
-import { listings } from "@/lib/dummy-data";
+import { getPropertiesById } from "@/lib/services/propertyService";
+import { formatPrice } from "@/lib/helper/formatPrice";
 
-// Per-listing share card: title, price and location. Swap the dummy lookup for a DB query.
+// Per-listing share card: title, price and location.
 export const alt = "Property on Homigo";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const tileColors: Record<string, string> = {
-  "bg-amber": "#f2b544",
-  "bg-sage": "#9fc7b9",
-  "bg-clay": "#e58e6a",
-  "bg-lilac": "#d8cff0",
-  "bg-mist": "#bfd9ef",
-  "bg-peach": "#f5d9c8",
-};
-
 export default async function PropertyOpengraphImage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const listing = listings.find((l) => l.id === Number(id));
-  const tile = (listing && tileColors[listing.bg]) ?? "#f2b544";
+  const listing = await getPropertiesById(id);
+  const tile = "#f2b544";
 
   return new ImageResponse(
     (
@@ -32,29 +24,20 @@ export default async function PropertyOpengraphImage({ params }: { params: Promi
         <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 64 }}>
           <div style={{ display: "flex", gap: 12 }}>
             <span style={{ display: "flex", padding: "10px 20px", borderRadius: 999, background: "white", fontSize: 24, fontWeight: 700 }}>
-              {listing?.tag ?? "For sale"}
+              {listing?.listing_type === "rent" ? "For rent" : "For sale"}
             </span>
-            {listing?.verified && (
-              <span style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 20px", borderRadius: 999, background: "#0e3b33", color: "white", fontSize: 24, fontWeight: 700 }}>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f2b544" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="m5 12 5 5 9-10" />
-                </svg>
-                Owner verified
-              </span>
-            )}
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
             <span style={{ fontSize: 60, fontWeight: 800, lineHeight: 1.05, letterSpacing: -1 }}>{listing?.title ?? "Home on Homigo"}</span>
-            <span style={{ fontSize: 30, color: "#4b5751" }}>{listing?.location ?? ""}</span>
-            <span style={{ fontSize: 64, fontWeight: 800, color: "#0e6b5c" }}>{listing?.price ?? ""}</span>
+            <span style={{ fontSize: 30, color: "#4b5751" }}>{listing ? `${listing.locality}, ${listing.city}` : ""}</span>
+            <span style={{ fontSize: 64, fontWeight: 800, color: "#0e6b5c" }}>{listing ? formatPrice(listing.price) : ""}</span>
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             <div style={{ width: 48, height: 48, borderRadius: 14, background: "#0e3b33", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f2b544" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 10.5 12 3l9 7.5" />
-                <path d="M5 9.5V21h14V9.5" />
+              <svg width="28" height="28" viewBox="0 0 36 36">
+                <path d="M7.5 28V8h5v5L18 9l10.5 8v11h-6v-6a4.5 4.5 0 0 0-9 0v6Z" fill="#f2b544" />
               </svg>
             </div>
             <span style={{ fontSize: 32, fontWeight: 800 }}>homigo</span>

@@ -7,7 +7,13 @@ import { getPropertyDisplay } from "@/lib/helper/getPropertyDisplay";
 
 // type Listing = typeof properties.$inferSelect & {cover: string | null};
 
-export default function PropertyCard({ listing }: { listing: PropertyListItem }) {
+interface PropertyCardProps {
+  listing: PropertyListItem;
+  isSaved: boolean;
+  signedIn: boolean;
+}
+
+export default function PropertyCard({ listing, isSaved, signedIn }: PropertyCardProps) {
   const { tag, price, per, art, verified, bg, ink } = getPropertyDisplay(listing);
   const title = listing.title;
   const location = `${listing.locality}, ${listing.city}`;
@@ -35,7 +41,7 @@ export default function PropertyCard({ listing }: { listing: PropertyListItem })
           )}
         </span>
 
-        <WishlistButton initial={false} />
+        <WishlistButton propertyId={listing.id} initial={isSaved} signedIn={signedIn} />
       </div>
 
       <div className="flex flex-col gap-2.5 p-5">

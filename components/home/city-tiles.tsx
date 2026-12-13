@@ -18,7 +18,7 @@ export default async function CityTiles() {
       </h2>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-5">
         {cities.map((c, index) => {
-          const colors = tileColors[index & tileColors.length]
+          const colors = tileColors[index % tileColors.length]
           return (
             <Link
               key={index}

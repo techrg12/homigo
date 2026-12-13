@@ -2,7 +2,7 @@
 
 Find your next home. Homigo is a property listing site where owners post flats, houses and plots for sale or rent, and buyers and renters can search, save and enquire directly with the owner.
 
-> Work in progress: this is a learning project. The UI is mostly done; many pages still run on dummy data. See [PENDING.md](PENDING.md) for the full to-do list.
+> Portfolio project by Rohit Gautam. It runs on sample data and is not a real property business.
 
 ## Tech stack
 
@@ -16,23 +16,18 @@ Find your next home. Homigo is a property listing site where owners post flats, 
 
 ## Features
 
-### Working
-- Signup, login and logout with email + password
-- Email verification with a 6-digit OTP (the OTP is printed in the server console for now)
-- Role-based route protection: login-only pages, owner-only pages and an admin area
-- Become an owner from the profile page
-- Post a property with photos uploaded to Cloudinary
-- Featured listings on the home page and property detail pages loaded from the database
-- EMI calculator on sale listings
-- Open Graph share images for the site and for each property
+- Search by city or locality with filters for budget, property type and bedrooms, plus sorting and pagination
+- Property pages with photo gallery, map, share link and EMI estimate
+- Signup and login with email + password and 6-digit OTP verification
+- Save homes to a wishlist
+- Send an enquiry to the owner; owners read them in their dashboard
+- Owners post properties with photo uploads, publish them and mark them sold or rented
+- Role-based route protection (`user` / `owner` / `admin`)
+- Share images generated for the site and for each property
 
-### UI only (not wired up yet)
-- Search filters, sorting and pagination on `/properties`
-- Saved homes, compare, my enquiries and notifications
-- Owner dashboard actions (publish, mark sold or rented, delete) and owner enquiries
-- Edit property
-- Admin tools (verify owners, hide listings, ban users, reports)
-- Phone OTP login, reset password and the contact form
+### Not built yet
+
+Edit and delete listing, admin tools, compare, notifications, phone OTP login, password reset and the contact form. The OTP is printed in the server console until an email service is added.
 
 ## Project structure
 
@@ -94,6 +89,13 @@ EMAIL_PROVIDER=
 
 ```bash
 npm run db:migrate
+```
+
+### Sample data (optional)
+
+```bash
+node scripts/seed.mjs         # sample listings (sign up once first)
+node scripts/add-photos.mjs   # photos from scripts/photos/
 ```
 
 ### 4. Start the dev server
