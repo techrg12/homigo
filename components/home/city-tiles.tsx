@@ -25,7 +25,7 @@ export default async function CityTiles() {
               href={`/city/${c.city.replaceAll(" ", "-").toLowerCase()}`}
               className={`flex h-45 flex-col justify-between rounded-card p-6 transition duration-300 hover:scale-[1.02] ${colors.tile}`}
             >
-              <span className={`text-[13px] font-bold ${colors.label}`}>{c.total} Homes</span>
+              <span className={`text-[13px] font-bold ${colors.label}`}>{c.total} {c.total === 1 ? "Home" : "Homes"}</span>
               <span className="flex items-center justify-between font-display text-3xl font-extrabold">
                 {c.city} <span className="text-2xl">→</span>
               </span>

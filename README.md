@@ -9,7 +9,7 @@ Find your next home. Homigo is a property listing site where owners post flats, 
 - **Framework:** [Next.js 16](https://nextjs.org) (App Router, Server Actions), React 19, TypeScript
 - **Styling:** Tailwind CSS v4
 - **Database:** PostgreSQL on [Neon](https://neon.tech), with [Drizzle ORM](https://orm.drizzle.team) and drizzle-kit migrations
-- **Auth:** [Better Auth](https://www.better-auth.com) (email + password, email OTP verification, roles: `user` / `owner` / `admin`)
+- **Auth:** [Better Auth](https://www.better-auth.com) (email + password, roles: `user` / `owner` / `admin`)
 - **Forms and validation:** react-hook-form + Zod
 - **Image uploads:** Cloudinary (signed uploads)
 - **Toasts:** sonner
@@ -18,16 +18,20 @@ Find your next home. Homigo is a property listing site where owners post flats, 
 
 - Search by city or locality with filters for budget, property type and bedrooms, plus sorting and pagination
 - Property pages with photo gallery, map, share link and EMI estimate
-- Signup and login with email + password and 6-digit OTP verification
+- Signup and login with email + password (6-digit email OTP is built, turned off until an email service is added)
 - Save homes to a wishlist
 - Send an enquiry to the owner; owners read them in their dashboard
-- Owners post properties with photo uploads, publish them and mark them sold or rented
+- Owners post and edit properties with photo uploads, publish them and mark them sold or rented
+- Compare saved homes side by side
+- Notifications when an owner gets an enquiry
+- Profile editing and password change
+- Admin panel to view users and hide or show listings
 - Role-based route protection (`user` / `owner` / `admin`)
 - Share images generated for the site and for each property
 
 ### Not built yet
 
-Edit and delete listing, admin tools, compare, notifications, phone OTP login, password reset and the contact form. The OTP is printed in the server console until an email service is added.
+Delete listing, phone OTP login, password reset and the contact form.
 
 ## Project structure
 
@@ -81,7 +85,7 @@ CLOUDINARY_API_SECRET=
 NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=
 
 # Optional: set to "resend" once real email sending is added.
-# Until then, OTPs are logged to the server console.
+# Email OTP is currently turned off in lib/auth.ts.
 EMAIL_PROVIDER=
 ```
 
