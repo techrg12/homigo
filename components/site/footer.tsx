@@ -24,7 +24,7 @@ export default function Footer() {
         </nav>
       </div>
       <p className="border-t border-white/10 px-6 py-4 text-center text-[13px]">
-        Designed and built by Rohit Gautam · Sample data
+        © {new Date().getFullYear()} Homigo. Designed and built by Rohit Gautam.
       </p>
     </footer>
   );
